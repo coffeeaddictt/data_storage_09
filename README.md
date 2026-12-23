@@ -32,6 +32,3 @@ C1 20 732 · C2 480 (SEANCE_INCONNUE 301, MONTANT_NEGATIF 77, DATE_APRES_DEBUT 1
 
 ## Documents
 `docs/rapport.md` (rapport), `docs/L8_ADR.md`, `docs/L6_cap_pacelc.md`, `docs/L7_nosql.md`, `docs/journal_de_bord.md`, `docs/declaration_IA.md`, `docs/captures_a_faire.md`. PDF du rapport : `python3 docs/build_rapport.py` (weasyprint et markdown2).
-
-## Équipe et dépôt
-Chaque membre commit sous son propre compte GitHub, sur son propre travail ; le dépôt est partagé avec l'enseignante.
