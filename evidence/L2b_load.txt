@@ -1,0 +1,18 @@
+
+ELEMENT 			    NB
+--------------------------- ----------
+STG_BILLETS (lignes du CSV)	378708
+BILLETS (valides)		378228
+REJETS_BILLETS			   480
+STG_SPECTATEURS (lignes)	 20820
+SPECTATEURS (personnes) 	 20732
+SPECTATEURS_DOUBLONS		    88
+SEANCES 			  7519
+CINEMAS 			     4
+FILMS				     5
+PROGRAMMATION			    15
+
+BILLETS_PERDUS_SANS_TRACE
+-------------------------
+			0
+L2b : chargement termine.
