@@ -1,0 +1,142 @@
+===== R1 : Top 10 des spectateurs par depense confirmee =====
+
+ID_SPECTATEUR NOM	     PRENOM	  SITE	   NB_BILLETS TOTAL_DEPENSE
+------------- -------------- ------------ -------- ---------- -------------
+	10919 Faure	     Louise	  Reims 	   33		824
+	 1195 Haddad	     Mehdi	  Metz		   37		797
+	12775 Legrand	     Clara	  Reims 	   30		776
+	13172 Garcia	     Rose	  Nancy 	   32		764
+	18143 Fournier	     Gabriel	  Metz		   28		757
+	14634 Simon	     Sarah	  Reims 	   34		752
+	 7703 David	     Arthur	  Reims 	   34		749
+	18327 Leroy	     Noah	  Metz		   28		748
+	 3974 Garcia	     Yanis	  Metz		   31		745
+	 6851 Moreau	     Julia	  Metz		   31		735
+
+10 rows selected.
+
+===== R2 (jointure externe) : seances sans aucune annulation, par site =====
+
+SITE	 NB_SEANCES SANS_ANNULATION PCT_SANS_ANNULATION
+-------- ---------- --------------- -------------------
+Metz	       3467		170		    4.9
+Nancy	       1621		 93		    5.7
+Reims	       2431		128		    5.3
+
+3 rows selected.
+
+===== R3 (HAVING) : mois de recette confirmee superieure a 150 000 par site =====
+
+SITE	 MOIS	     CA_MOIS
+-------- -------- ----------
+Metz	 2026-02      240323
+Metz	 2025-11      157668
+Metz	 2025-05      154615
+Reims	 2026-02      152984
+Metz	 2025-07      152949
+Metz	 2025-06      152645
+Metz	 2025-10      150460
+
+7 rows selected.
+
+===== R4 (sous-requete correlee) : spectateurs depensant plus que la moyenne de leur site =====
+
+SITE	 NB_SPECTATEURS_AU_DESSUS_MOYENNE DEPENSE_MIN_DU_GROUPE
+-------- -------------------------------- ---------------------
+Metz				     4601		    347
+Nancy				     2198		    357
+Reims				     3118		    360
+
+3 rows selected.
+
+===== R5 (division) : spectateurs ayant un billet confirme dans CHACUN des 3 sites =====
+
+NB_SPECTATEURS_SUR_LES_3_SITES
+------------------------------
+			  3459
+
+1 row selected.
+
+===== R6 (fenetrage RANK + cumul) : 3 meilleures seances par site =====
+
+SITE	  ID_SEANCE LIBELLE			 CATEGORIE	    RECETTE  RANG_SITE CUMUL_SITE
+-------- ---------- ---------------------------- --------------- ---------- ---------- ----------
+Metz	       3404 Seance jeune public 3404	 jeune public	       2904	     1	     2904
+Metz           6736 Seance avant-première 6736   avant-première        2892          2       5796
+Metz	       2135 Seance VF 2135		 VF		       2832	     3	     8628
+Metz	       5706 Seance jeune public 5706	 jeune public	       2832	     3	    11460
+Nancy          6539 Seance ciné-club 6539        ciné-club             3156          1       3156
+Nancy          1912 Seance ciné-club 1912        ciné-club             3048          2       6204
+Nancy	       4435 Seance jeune public 4435	 jeune public	       2976	     3	     9180
+Reims	       5950 Seance VO 5950		 VO		       3156	     1	     3156
+Reims          4271 Seance ciné-club 4271        ciné-club             2892          2       6048
+Reims	       2660 Seance VO 2660		 VO		       2820	     3	     8868
+
+10 rows selected.
+
+===== R7 : taux de remplissage par categorie et par site =====
+
+SITE	 CATEGORIE	 NB_SEANCES PLACES_OFFERTES PLACES_CONFIRMEES	TAUX_PCT
+-------- --------------- ---------- --------------- ----------------- ----------
+Nancy    avant-première         312           59667             36552       61.3
+Metz     avant-première         637          121731             74447       61.2
+Nancy	 jeune public		326	      61240		37179	    60.7
+Metz     ciné-club              739          138787             83614       60.2
+Reims    avant-première         515           97270             58498       60.1
+Reims	 VF			498	      93654		56295	    60.1
+Nancy	 VO			312	      58885		35220	    59.8
+Reims	 jeune public		487	      93172		55704	    59.8
+Metz	 jeune public		719	     138167		82322	    59.6
+Reims    ciné-club              451           87394             51739       59.2
+
+10 rows selected.
+
+===== R8 : seances en sur-reservation (detail de C7) =====
+
+ ID_SEANCE SITE     CATEGORIE	      CAPACITE PLACES_CONFIRMEES DEPASSEMENT
+---------- -------- --------------- ---------- ----------------- -----------
+      1052 Metz     jeune public	   165		     168	   3
+      6504 Metz     jeune public	   116		     119	   3
+      6830 Reims    avant-première         201               204           3
+      6267 Reims    ciné-club               82                85           3
+       260 Reims    VO			   288		     290	   2
+      3214 Metz     VO			   278		     280	   2
+      7449 Nancy    avant-première         138               140           2
+      3783 Nancy    VF			    97		      99	   2
+      2855 Metz     avant-première         134               136           2
+       807 Reims    jeune public	   108		     110	   2
+
+10 rows selected.
+
+===== R9 (hierarchique, association reflexive CINEMAS.id_siege) : CA du reseau =====
+
+ARBRE		       ROLE	  CA_CONFIRME
+---------------------- ---------- -----------
+Paris                  siège                0
+   Metz 	       site	      3376836
+   Nancy	       site	      1593780
+   Reims	       site	      2341345
+
+4 rows selected.
+
+===== R10 (fenetrage SUM OVER) : part de chaque categorie dans le CA du site =====
+
+SITE	 CATEGORIE		 CA   PART_PCT
+-------- --------------- ---------- ----------
+Metz     ciné-club           714782       21.2
+Metz	 jeune public	     699193	  20.7
+Metz	 VO		     680447	  20.2
+Metz	 VF		     649309	  19.2
+Metz     avant-première      633105       18.7
+Nancy	 VF		     333415	  20.9
+Nancy    ciné-club           329172       20.7
+Nancy	 jeune public	     322208	  20.2
+Nancy    avant-première      310053       19.5
+Nancy	 VO		     298932	  18.8
+Reims    avant-première      499783       21.3
+Reims	 VF		     475348	  20.3
+Reims	 jeune public	     470348	  20.1
+Reims    ciné-club           450549       19.2
+Reims	 VO		     445317	    19
+
+15 rows selected.
