@@ -1,4 +1,4 @@
-# Projet Data Storage Systems — Groupe 09 · Cinéma indépendant (Nancy, Metz, Reims)
+# Data Storage Systems — Cinéma indépendant (Nancy, Metz, Reims)
 
 Plateforme de données d'un cinéma indépendant multi-sites : Oracle (modèle, fiabilité, performance, sécurité, distribution par schémas), MongoDB shardé et Redis. Toutes les mesures du rapport viennent de ce dépôt.
 
