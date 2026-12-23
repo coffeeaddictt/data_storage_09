@@ -1,0 +1,391 @@
+############################################################
+# REQUETE LENTE 1 : recettes par site sur une fenetre de 10 jours
+# (BILLETS n'a aucun index sur date_billet)
+############################################################
+===== Q1 AVANT =====
+
+SITE													     NB 	CA
+---------------------------------------------------------------------------------------------------- ---------- ----------
+Metz													   2369      48777
+Nancy													   1042      23003
+Reims													   1632      33513
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	dfgdr31m16000, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_Q1_AVANT */ c.ville AS site,
+COUNT(*) AS nb, SUM(b.montant) AS ca FROM BILLETS b JOIN SEANCES s ON
+s.id_seance = b.id_seance JOIN CINEMAS c ON c.id_cinema = s.id_cinema
+WHERE b.date_billet >= TIMESTAMP '2025-07-10 00:00:00' AND
+b.date_billet < TIMESTAMP '2025-07-20 00:00:00'   AND b.statut =
+'CONFIRMEE' GROUP BY c.ville
+
+Plan hash value: 2411069535
+
+---------------------------------------------------------------------------------------------------------------------
+| Id  | Operation	     | Name    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+---------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT     |	       |      1 |	 |	3 |00:00:00.01 |    2339 |	 |	 |	    |
+|   1 |  HASH GROUP BY	     |	       |      1 |   4419 |	3 |00:00:00.01 |    2339 |  1328K|  1119K|	    |
+|*  2 |   HASH JOIN	     |	       |      1 |   4419 |   5043 |00:00:00.01 |    2339 |  1922K|  1922K|  785K (0)|
+|   3 |    TABLE ACCESS FULL | CINEMAS |      1 |      4 |	4 |00:00:00.01 |       7 |	 |	 |	    |
+|*  4 |    HASH JOIN	     |	       |      1 |   4419 |   5043 |00:00:00.01 |    2332 |  1922K|  1922K| 1726K (0)|
+|*  5 |     TABLE ACCESS FULL| BILLETS |      1 |   4419 |   5043 |00:00:00.01 |    2265 |	 |	 |	    |
+|   6 |     TABLE ACCESS FULL| SEANCES |      1 |   7519 |   7519 |00:00:00.01 |      67 |	 |	 |	    |
+---------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("C"."ID_CINEMA"="S"."ID_CINEMA")
+   4 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   5 - filter(("B"."DATE_BILLET"<TIMESTAMP' 2025-07-20 00:00:00.000000000' AND "B"."DATE_BILLET">=TIMESTAMP'
+	      2025-07-10 00:00:00.000000000' AND "B"."STATUT"='CONFIRMEE'))
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+   - this is an adaptive plan
+
+===== Q1 APRES =====
+
+SITE													     NB 	CA
+---------------------------------------------------------------------------------------------------- ---------- ----------
+Metz													   2369      48777
+Nancy													   1042      23003
+Reims													   1632      33513
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	54bahsx03jnbx, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_Q1_APRES */ c.ville AS site,
+COUNT(*) AS nb, SUM(b.montant) AS ca FROM BILLETS b JOIN SEANCES s ON
+s.id_seance = b.id_seance JOIN CINEMAS c ON c.id_cinema = s.id_cinema
+WHERE b.date_billet >= TIMESTAMP '2025-07-10 00:00:00' AND
+b.date_billet < TIMESTAMP '2025-07-20 00:00:00'   AND b.statut =
+'CONFIRMEE' GROUP BY c.ville
+
+Plan hash value: 291334878
+
+-----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation	     | Name	    | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT     |		    |	   1 |	      |      3 |00:00:00.01 |	  104 |      1 |       |       |	  |
+|   1 |  HASH GROUP BY	     |		    |	   1 |	 5044 |      3 |00:00:00.01 |	  104 |      1 |  1398K|  1119K|	  |
+|*  2 |   HASH JOIN	     |		    |	   1 |	 5044 |   5043 |00:00:00.01 |	  104 |      1 |  1922K|  1922K|  780K (0)|
+|   3 |    TABLE ACCESS FULL | CINEMAS	    |	   1 |	    4 |      4 |00:00:00.01 |	    7 |      0 |       |       |	  |
+|*  4 |    HASH JOIN	     |		    |	   1 |	 5044 |   5043 |00:00:00.01 |	   97 |      1 |  1922K|  1922K| 1691K (0)|
+|*  5 |     INDEX RANGE SCAN | IDX_BIL_DATE |	   1 |	 5044 |   5043 |00:00:00.01 |	   30 |      1 |       |       |	  |
+|   6 |     TABLE ACCESS FULL| SEANCES	    |	   1 |	 7519 |   7519 |00:00:00.01 |	   67 |      0 |       |       |	  |
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("C"."ID_CINEMA"="S"."ID_CINEMA")
+   4 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   5 - access("B"."DATE_BILLET">=TIMESTAMP' 2025-07-10 00:00:00.000000000' AND "B"."STATUT"='CONFIRMEE' AND
+	      "B"."DATE_BILLET"<TIMESTAMP' 2025-07-20 00:00:00.000000000')
+       filter("B"."STATUT"='CONFIRMEE')
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+   - this is an adaptive plan
+
+############################################################
+# REQUETE LENTE 2 : historique d'un spectateur (billets, seance, site)
+# (pas d'index sur BILLETS.id_spectateur : lecture complete de la table)
+############################################################
+===== Q2 AVANT =====
+
+NB_BILLETS	TOTAL	NB_SITES DERNIER_BI
+---------- ---------- ---------- ----------
+	35	  856	       1 2026-09-10
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	4193bky12f5wa, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_Q2_AVANT */ COUNT(*) AS
+nb_billets, SUM(b.montant) AS total,	    COUNT(DISTINCT c.ville) AS
+nb_sites, TO_CHAR(MAX(b.date_billet),'YYYY-MM-DD') AS dernier_billet
+FROM BILLETS b JOIN SEANCES s ON s.id_seance = b.id_seance JOIN CINEMAS
+c ON c.id_cinema = s.id_cinema WHERE b.id_spectateur = 10919
+
+Plan hash value: 3962608785
+
+------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation	       | Name	  | Starts | E-Rows | A-Rows |	 A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT       |	  |	 1 |	    |	   1 |00:00:00.02 |    2339 |	    |	    |	       |
+|   1 |  SORT AGGREGATE        |	  |	 1 |	  1 |	   1 |00:00:00.02 |    2339 |	    |	    |	       |
+|   2 |   VIEW		       | VW_DAG_0 |	 1 |	 18 |	   1 |00:00:00.02 |    2339 |	    |	    |	       |
+|   3 |    HASH GROUP BY       |	  |	 1 |	 18 |	   1 |00:00:00.02 |    2339 |	847K|	847K|	       |
+|*  4 |     HASH JOIN	       |	  |	 1 |	 18 |	  35 |00:00:00.02 |    2339 |  1573K|  1573K|  497K (0)|
+|*  5 |      HASH JOIN	       |	  |	 1 |	 18 |	  35 |00:00:00.02 |    2332 |  1506K|  1506K| 1328K (0)|
+|*  6 |       TABLE ACCESS FULL| BILLETS  |	 1 |	 18 |	  35 |00:00:00.01 |    2265 |	    |	    |	       |
+|   7 |       TABLE ACCESS FULL| SEANCES  |	 1 |	  1 |	7519 |00:00:00.01 |	 67 |	    |	    |	       |
+|   8 |      TABLE ACCESS FULL | CINEMAS  |	 1 |	  4 |	   4 |00:00:00.01 |	  7 |	    |	    |	       |
+------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   4 - access("C"."ID_CINEMA"="S"."ID_CINEMA")
+   5 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   6 - filter("B"."ID_SPECTATEUR"=10919)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+   - this is an adaptive plan
+
+===== Q2 APRES =====
+
+NB_BILLETS	TOTAL	NB_SITES DERNIER_BI
+---------- ---------- ---------- ----------
+	35	  856	       1 2026-09-10
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	8rb8n4m0w6d1a, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_Q2_APRES */ COUNT(*) AS
+nb_billets, SUM(b.montant) AS total,	    COUNT(DISTINCT c.ville) AS
+nb_sites, TO_CHAR(MAX(b.date_billet),'YYYY-MM-DD') AS dernier_billet
+FROM BILLETS b JOIN SEANCES s ON s.id_seance = b.id_seance JOIN CINEMAS
+c ON c.id_cinema = s.id_cinema WHERE b.id_spectateur = 10919
+
+Plan hash value: 2601793974
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 	| Starts | E-Rows | A-Rows |   A-Time	| Buffers |  OMem |  1Mem | Used-Mem |
+----------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |		|      1 |	  |	 1 |00:00:00.01 |     112 |	  |	  |	     |
+|   1 |  SORT AGGREGATE 			 |		|      1 |	1 |	 1 |00:00:00.01 |     112 |	  |	  |	     |
+|   2 |   VIEW					 | VW_DAG_0	|      1 |     18 |	 1 |00:00:00.01 |     112 |	  |	  |	     |
+|   3 |    HASH GROUP BY			 |		|      1 |     18 |	 1 |00:00:00.01 |     112 |   847K|   847K|	     |
+|*  4 |     HASH JOIN				 |		|      1 |     18 |	35 |00:00:00.01 |     112 |  1573K|  1573K|  492K (0)|
+|*  5 |      HASH JOIN				 |		|      1 |     18 |	35 |00:00:00.01 |     105 |  1506K|  1506K| 1335K (0)|
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| BILLETS	|      1 |     18 |	35 |00:00:00.01 |      38 |	  |	  |	     |
+|*  7 |        INDEX RANGE SCAN 		 | IDX_BIL_SPEC |      1 |     18 |	35 |00:00:00.01 |	3 |	  |	  |	     |
+|   8 |       TABLE ACCESS FULL 		 | SEANCES	|      1 |	1 |   7519 |00:00:00.01 |      67 |	  |	  |	     |
+|   9 |      TABLE ACCESS FULL			 | CINEMAS	|      1 |	4 |	 4 |00:00:00.01 |	7 |	  |	  |	     |
+----------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   4 - access("C"."ID_CINEMA"="S"."ID_CINEMA")
+   5 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   7 - access("B"."ID_SPECTATEUR"=10919)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+   - this is an adaptive plan
+
+############################################################
+# REQUETE LENTE 3 : operations groupees multi-sites (valeur C8)
+# (id_groupe n'est pas indexe : lecture complete de BILLETS)
+############################################################
+===== Q3 AVANT =====
+
+GROUPES_MULTI_SITES
+-------------------
+	       1522
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	8pz01hvn0dmqb, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_Q3_AVANT */ COUNT(*) AS
+groupes_multi_sites FROM (SELECT b.id_groupe FROM BILLETS b JOIN
+SEANCES s ON s.id_seance = b.id_seance	     WHERE b.id_groupe IS NOT
+NULL	   GROUP BY b.id_groupe HAVING COUNT(DISTINCT s.id_cinema) >= 2)
+
+Plan hash value: 1939464411
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation		| Name	    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	|	    |	   1 |	      |      1 |00:00:00.01 |	 2332 |       |       | 	 |
+|   1 |  SORT AGGREGATE 	|	    |	   1 |	    1 |      1 |00:00:00.01 |	 2332 |       |       | 	 |
+|   2 |   VIEW			|	    |	   1 |	  104 |   1522 |00:00:00.01 |	 2332 |       |       | 	 |
+|*  3 |    HASH GROUP BY	|	    |	   1 |	  104 |   1522 |00:00:00.01 |	 2332 |  1422K|  1422K| 1513K (0)|
+|   4 |     VIEW		| VM_NWVW_1 |	   1 |	 4379 |   4701 |00:00:00.01 |	 2332 |       |       | 	 |
+|   5 |      HASH GROUP BY	|	    |	   1 |	 4379 |   4701 |00:00:00.01 |	 2332 |  1647K|  1647K| 1715K (0)|
+|*  6 |       HASH JOIN 	|	    |	   1 |	 6514 |   6514 |00:00:00.01 |	 2332 |  1797K|  1797K| 2158K (0)|
+|*  7 |        TABLE ACCESS FULL| BILLETS   |	   1 |	 6514 |   6514 |00:00:00.01 |	 2265 |       |       | 	 |
+|   8 |        TABLE ACCESS FULL| SEANCES   |	   1 |	 7519 |   7519 |00:00:00.01 |	   67 |       |       | 	 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - filter(COUNT("$vm_col_1")>=2)
+   6 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   7 - filter("B"."ID_GROUPE" IS NOT NULL)
+
+===== Q3 APRES =====
+
+GROUPES_MULTI_SITES
+-------------------
+	       1522
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	8q9n0g26aqv4q, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_Q3_APRES */ COUNT(*) AS
+groupes_multi_sites FROM (SELECT b.id_groupe FROM BILLETS b JOIN
+SEANCES s ON s.id_seance = b.id_seance	     WHERE b.id_groupe IS NOT
+NULL	   GROUP BY b.id_groupe HAVING COUNT(DISTINCT s.id_cinema) >= 2)
+
+Plan hash value: 2884912911
+
+--------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation		   | Name		| Starts | E-Rows | A-Rows |   A-Time	| Buffers |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	   |			|      1 |	  |	 1 |00:00:00.01 |     927 |	  |	  |	     |
+|   1 |  SORT AGGREGATE 	   |			|      1 |	1 |	 1 |00:00:00.01 |     927 |	  |	  |	     |
+|   2 |   VIEW			   |			|      1 |    104 |   1522 |00:00:00.01 |     927 |	  |	  |	     |
+|*  3 |    HASH GROUP BY	   |			|      1 |    104 |   1522 |00:00:00.01 |     927 |  1422K|  1422K| 1493K (0)|
+|   4 |     VIEW		   | VM_NWVW_1		|      1 |   4379 |   4701 |00:00:00.01 |     927 |	  |	  |	     |
+|   5 |      HASH GROUP BY	   |			|      1 |   4379 |   4701 |00:00:00.01 |     927 |  1647K|  1647K| 1740K (0)|
+|*  6 |       HASH JOIN 	   |			|      1 |   6514 |   6514 |00:00:00.01 |     927 |  1797K|  1797K| 2230K (0)|
+|*  7 |        INDEX FAST FULL SCAN| IDX_BIL_GROUPE_SEA |      1 |   6514 |   6514 |00:00:00.01 |     860 |	  |	  |	     |
+|   8 |        TABLE ACCESS FULL   | SEANCES		|      1 |   7519 |   7519 |00:00:00.01 |      67 |	  |	  |	     |
+--------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - filter(COUNT("$vm_col_1")>=2)
+   6 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   7 - filter("B"."ID_GROUPE" IS NOT NULL)
+
+############################################################
+# VUE MATERIALISEE : chiffre d'affaires par site et categorie
+############################################################
+===== MV AVANT : requete sur les tables de base =====
+
+SITE												     CATEGORIE				    CA
+---------------------------------------------------------------------------------------------------- ------------------------------ ----------
+Metz												     VF 				649309
+Metz												     VO 				680447
+Metz                                                                                                 avant-première                     633105
+Metz                                                                                                 ciné-club                          714782
+Metz												     jeune public			699193
+Nancy												     VF 				333415
+Nancy												     VO 				298932
+Nancy                                                                                                avant-première                     310053
+Nancy                                                                                                ciné-club                          329172
+Nancy												     jeune public			322208
+Reims												     VF 				475348
+Reims												     VO 				445317
+Reims                                                                                                avant-première                     499783
+Reims                                                                                                ciné-club                          450549
+Reims												     jeune public			470348
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	5291tcd5rsmqk, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_MV_AVANT */ c.ville AS site,
+s.categorie, SUM(b.montant) AS ca FROM BILLETS b JOIN SEANCES s ON
+s.id_seance = b.id_seance JOIN CINEMAS c ON c.id_cinema = s.id_cinema
+WHERE b.statut = 'CONFIRMEE' GROUP BY c.ville, s.categorie ORDER BY 1, 2
+
+Plan hash value: 1794884127
+
+-------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation	       | Name	      | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  |  OMem |  1Mem | Used-Mem |
+-------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT       |	      |      1 |	|     15 |00:00:00.09 |    1981 |      2 |	 |	 |	    |
+|   1 |  SORT GROUP BY	       |	      |      1 |      5 |     15 |00:00:00.09 |    1981 |      2 |  2048 |  2048 | 2048  (0)|
+|*  2 |   HASH JOIN	       |	      |      1 |    348K|    348K|00:00:00.06 |    1981 |      2 |  1569K|  1569K| 1765K (0)|
+|*  3 |    HASH JOIN	       |	      |      1 |   7519 |   7519 |00:00:00.01 |      74 |      0 |  1922K|  1922K|  823K (0)|
+|   4 |     TABLE ACCESS FULL  | CINEMAS      |      1 |      4 |      4 |00:00:00.01 |       7 |      0 |	 |	 |	    |
+|   5 |     TABLE ACCESS FULL  | SEANCES      |      1 |   7519 |   7519 |00:00:00.01 |      67 |      0 |	 |	 |	    |
+|*  6 |    INDEX FAST FULL SCAN| IDX_BIL_DATE |      1 |    348K|    348K|00:00:00.02 |    1907 |      2 |	 |	 |	    |
+-------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("S"."ID_SEANCE"="B"."ID_SEANCE")
+   3 - access("C"."ID_CINEMA"="S"."ID_CINEMA")
+   6 - filter("B"."STATUT"='CONFIRMEE')
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+
+===== MV APRES : meme resultat lu dans la vue materialisee =====
+
+SITE												     CATEGORIE				    CA
+---------------------------------------------------------------------------------------------------- ------------------------------ ----------
+Metz												     VF 				649309
+Metz												     VO 				680447
+Metz                                                                                                 avant-première                     633105
+Metz                                                                                                 ciné-club                          714782
+Metz												     jeune public			699193
+Nancy												     VF 				333415
+Nancy												     VO 				298932
+Nancy                                                                                                avant-première                     310053
+Nancy                                                                                                ciné-club                          329172
+Nancy												     jeune public			322208
+Reims												     VF 				475348
+Reims												     VO 				445317
+Reims                                                                                                avant-première                     499783
+Reims                                                                                                ciné-club                          450549
+Reims												     jeune public			470348
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	5j7yxrappmh22, child number 0
+-------------------------------------
+SELECT /*+ gather_plan_statistics L5_MV_APRES */ site, categorie, ca
+FROM MV_CA_SITE_CATEGORIE ORDER BY 1, 2
+
+Plan hash value: 1247094066
+
+-----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation	      | Name		     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+-----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      | 		     |	    1 |        |     15 |00:00:00.01 |	     2 |       |       |	  |
+|   1 |  SORT ORDER BY	      | 		     |	    1 |     15 |     15 |00:00:00.01 |	     2 |  2048 |  2048 | 2048  (0)|
+|   2 |   MAT_VIEW ACCESS FULL| MV_CA_SITE_CATEGORIE |	    1 |     15 |     15 |00:00:00.01 |	     2 |       |       |	  |
+-----------------------------------------------------------------------------------------------------------------------------------
+
+############################################################
+# MESURE COMPLEMENTAIRE (denormalisation de BILLETS.montant, voir L3)
+############################################################
+
+  CA_TOTAL
+----------
+   7311961
+
+  CA_TOTAL
+----------
+   7311961
+############################################################
+# SYNTHESE DES MESURES (V$SQL) : blocs lus = BUFFER_GETS
+############################################################
+
+MESURE				      BLOCS_LUS LECTURES_DISQUE   TEMPS_MS
+---------------------------------- ------------ --------------- ----------
+L5_DENORM_MONTANT_RECALCULE		  2,340 	      0       89.7
+L5_DENORM_MONTANT_STOCKE		  1,912 	      0       34.8
+L5_MV_APRES				     27 	      0        1.8
+L5_MV_AVANT				  2,040 	      2       95.4
+L5_Q1_APRES				    155 	      1       20.6
+L5_Q1_AVANT				  2,393 	      0       17.9
+L5_Q2_APRES				    116 	      0        4.2
+L5_Q2_AVANT				  2,349 	      0       23.9
+L5_Q3_APRES				    928 	      0        8.3
+L5_Q3_AVANT				  2,332 	      0       11.9
