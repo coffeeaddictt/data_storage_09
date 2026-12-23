@@ -1,0 +1,72 @@
+
+PL/SQL procedure successfully completed.
+
+
+Role created.
+
+
+Role created.
+
+
+Role created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Function created.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+OBJECT_NAME	   POLICY_NAME		  ENA
+------------------ ---------------------- ---
+SPECTATEURS	   POL_MASQUE_CONTACT	  YES
+
+1 row selected.
+
+
+OBJECT_NAME	   POLICY_NAME		  FUNCTION
+------------------ ---------------------- --------------
+V_BILLETS_SITE	   POL_SITE		  F_RLS_SITE
+
+1 row selected.
+
+L5b : roles, vues, VPD et masquage crees.

@@ -1,0 +1,101 @@
+##############################################################
+# COMPTE 0 : CINEMA (proprietaire, reference)
+##############################################################
+
+UTILISATEUR
+---------------
+CINEMA
+
+ID_SPECTATEUR NOM	   PRENOM	EMAIL				   TELEPHONE
+------------- ------------ ------------ ---------------------------------- ------------
+	    1 Roux	   Mehdi	mehdi.roux1@example.org 	   0666918260
+	    2 Garnier	   Tom		tom.garnier2@example.org	   0688580945
+##############################################################
+# COMPTE 1 : CAISSE_USER (role ROLE_CAISSE)
+##############################################################
+
+UTILISATEUR
+---------------
+CAISSE_USER
+REFUSE	: SELECT COUNT(*) FROM cinema.billets -> ORA-00942: table or view "CINEMA"."BILLETS" does not exist
+REFUSE	: SELECT COUNT(*) FROM cinema.spectateurs -> ORA-00942: table or view "CINEMA"."SPECTATEURS" does not exist
+REFUSE	: SELECT COUNT(*) FROM cinema.v_billets_stats -> ORA-00942: table or view "CINEMA"."V_BILLETS_STATS" does not exist
+ACCEPTE : SELECT COUNT(*) FROM cinema.v_billets_caisse -> 378228
+ACCEPTE : SELECT COUNT(*) FROM cinema.v_spectateurs_caisse -> 20732
+-- colonnes de V_BILLETS_CAISSE (pas d'e-mail ni de telephone) :
+
+COLUMN_NAME
+--------------------
+ID_BILLET
+ID_SPECTATEUR
+NOM
+PRENOM
+SEANCE
+DEBUT
+SITE
+NB_PLACES
+MONTANT
+STATUT
+-- V_SPECTATEURS_CAISSE : e-mail et telephone masques par Data Redaction :
+
+ID_SPECTATEUR NOM	   PRENOM	EMAIL				   TELEPHONE
+------------- ------------ ------------ ---------------------------------- ------------
+	    1 Roux	   Mehdi	xxxx@example.org		   06********
+	    2 Garnier	   Tom		xxxx@example.org		   06********
+##############################################################
+# COMPTE 2 : DIRECTION_USER (role ROLE_DIRECTION)
+##############################################################
+
+UTILISATEUR
+---------------
+DIRECTION_USER
+REFUSE	: SELECT COUNT(*) FROM cinema.billets -> ORA-00942: table or view "CINEMA"."BILLETS" does not exist
+REFUSE	: SELECT COUNT(*) FROM cinema.spectateurs -> ORA-00942: table or view "CINEMA"."SPECTATEURS" does not exist
+REFUSE	: SELECT COUNT(*) FROM cinema.v_billets_caisse -> ORA-00942: table or view "CINEMA"."V_BILLETS_CAISSE" does not exist
+ACCEPTE : SELECT COUNT(*) FROM cinema.v_billets_stats -> 378228
+ACCEPTE : SELECT COUNT(*) FROM cinema.mv_ca_site_categorie -> 15
+-- colonnes de V_BILLETS_STATS (aucune donnee personnelle : pas d'id_spectateur) :
+
+COLUMN_NAME
+--------------------
+ID_BILLET
+ID_SEANCE
+CATEGORIE
+SITE
+JOUR
+NB_PLACES
+MONTANT
+STATUT
+ID_GROUPE
+-- chiffre d'affaires par site (vue materialisee) :
+
+SITE		 CA
+-------- ----------
+Metz	    3376836
+Nancy	    1593780
+Reims	    2341345
+##############################################################
+# COMPTE 3 : NANCY_USER (role ROLE_SITE_NANCY, securite par ligne)
+##############################################################
+
+UTILISATEUR
+---------------
+NANCY_USER
+REFUSE	: SELECT COUNT(*) FROM cinema.billets -> ORA-00942: table or view "CINEMA"."BILLETS" does not exist
+REFUSE	: SELECT COUNT(*) FROM cinema.v_billets_stats -> ORA-00942: table or view "CINEMA"."V_BILLETS_STATS" does not exist
+ACCEPTE : SELECT COUNT(*) FROM cinema.v_billets_site -> 81962
+ACCEPTE : SELECT COUNT(*) FROM cinema.v_billets_site WHERE site_id <> 2 -> 0
+-- billets visibles par site_id (VPD : seul le site 2 = Nancy apparait) :
+
+   SITE_ID NB_BILLETS
+---------- ----------
+	 2	81962
+##############################################################
+# CONTROLE : le proprietaire voit les 3 sites (reference)
+##############################################################
+
+   SITE_ID NB_BILLETS
+---------- ----------
+	 2	81962
+	 3     174453
+	 4     121813
