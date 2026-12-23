@@ -1,0 +1,7 @@
+.DS_Store
+evidence/billets_a_plat.csv
+evidence/*.bad
+*.pyc
+__pycache__/
+evidence/seances_enrichies.json
+evidence/redis_commandes.txt
