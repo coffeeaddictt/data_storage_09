@@ -1,0 +1,33 @@
+No errors.
+===== Test A : operation groupee valide (Nancy + Metz) =====
+statut=OK | groupe=G100000 | Groupe G100000 reserve : 2 billets sur 2 sites.
+
+ID_GROUPE     ID_SEANCE  NB_PLACES    MONTANT STATUT
+------------ ---------- ---------- ---------- ----------
+G100000 	 900001 	 2	   16 CONFIRMEE
+G100000 	 900002 	 2	   16 CONFIRMEE
+===== Test B : tout ou rien (la 2e seance n'a plus assez de places : 2 prises + 3 > 4) =====
+statut=ERREUR | Seance 900002 pleine : 2 + 3 > capacite 4. Aucun billet cree.
+
+CONTROLE					    VALEUR
+----------------------------------------------- ----------
+places confirmees seance 900001 (doit rester 2) 	 2
+===== Test C : operation groupee mono-site refusee =====
+statut=ERREUR | Operation groupee mono-site refusee : au moins 2 sites requis (RG12).
+===== Test D : le trigger refuse une insertion directe qui depasse la capacite =====
+refuse : ORA-20001: Capacite depassee pour la seance 900002 : 5 places confirmees > capacite 4
+===== Test E : annulation du groupe (UPDATE audite) =====
+statut=OK | 2 billet(s) annule(s) pour G100000
+===== Journal d'audit (trigger 1) =====
+
+OPERATION  ID_BILLET  ID_SEANCE ANCIEN_STA NOUVEAU_ST NOUVEAU_MONTANT UTILISATEU
+--------- ---------- ---------- ---------- ---------- --------------- ----------
+INSERT	     1000000	 900001 	   CONFIRMEE		   16 CINEMA
+INSERT	     1000001	 900002 	   CONFIRMEE		   16 CINEMA
+UPDATE	     1000000	 900001 CONFIRMEE  ANNULEE		   16 CINEMA
+UPDATE	     1000001	 900002 CONFIRMEE  ANNULEE		   16 CINEMA
+===== Controle : la base de depart est intacte (C3 = 348539, C7 = 20) =====
+
+	C3	   C7
+---------- ----------
+    348539	   20

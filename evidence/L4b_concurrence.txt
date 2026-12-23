@@ -1,0 +1,32 @@
+################ PREPARATION ################
+Seance 900010 : capacite 10, places confirmees :
+
+  CAPACITE CONFIRMEES
+---------- ----------
+	10	    8
+
+1 row selected.
+
+
+################ PHASE 1 : SANS PROTECTION (trigger desactive) ################
+19:10:16.10 [SESSION_A] controle : 8 places prises sur 10 -> il reste 2 places
+19:10:16.61 [SESSION_B] controle : 8 places prises sur 10 -> il reste 2 places
+19:10:19.10 [SESSION_A] INSERT de 2 places
+19:10:19.61 [SESSION_B] INSERT de 2 places
+19:10:19.61 [SESSION_B] COMMIT : reservation acceptee
+19:10:23.10 [SESSION_A] COMMIT : reservation acceptee
+
+places confirmees = 12 pour une capacite de 10
+>>> ANOMALIE : les deux sessions ont lu 'il reste 2 places' puis inséré -> sur-réservation.
+
+################ PHASE 2 : AVEC PROTECTION (trigger actif, verrou sur la séance) ################
+19:10:23.37 [SESSION_A] controle : 8 places prises sur 10 -> il reste 2 places
+19:10:23.88 [SESSION_B] controle : 8 places prises sur 10 -> il reste 2 places
+19:10:26.37 [SESSION_A] INSERT de 2 places
+19:10:26.88 [SESSION_B] INSERT de 2 places
+19:10:30.39 [SESSION_A] COMMIT : reservation acceptee
+19:10:30.39 [SESSION_B] REFUSEE par la base : ORA-20001: Capacite depassee pour
+la seance 900010 : 12 places confirmees > capacite 10
+
+places confirmees = 10 pour une capacite de 10
+>>> CORRECTION : la seconde insertion attend le COMMIT de la première (verrou), recompte, puis est refusée.
