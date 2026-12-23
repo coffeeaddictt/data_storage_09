@@ -27,6 +27,4 @@ Variables : `SYSTEM_PWD` (mot de passe SYS), `ORACLE_CONTAINER` (nom du conteneu
 | L8 | `docs/L8_ADR.md` | deux ADR |
 | Captures | `scripts/generer_captures.py` | annexes du rapport (`docs/captures/`) |
 
-## Valeurs de contrôle
-C1 20 732 · C2 480 (SEANCE_INCONNUE 301, MONTANT_NEGATIF 77, DATE_APRES_DEBUT 102) · C3 348 539 · C4 2026-02-11 (16 042) · C5 Metz 3 376 836, Nancy 1 593 780, Reims 2 341 345 · C6 12 469 · C7 20 · C8 1 522 · C9 VF 170 508, VO 170 063, avant-première 169 497, ciné-club 173 336, jeune public 175 205. Détail et comparaison avec un recalcul Python : `evidence/verification_controles.txt`.
 
