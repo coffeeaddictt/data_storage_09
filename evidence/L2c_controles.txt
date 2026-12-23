@@ -1,0 +1,102 @@
+===== C1 : nombre de personnes distinctes =====
+
+C1_PERSONNES_DISTINCTES
+-----------------------
+		  20732
+
+1 row selected.
+
+===== C2 : operations non valides et repartition par motif =====
+
+MOTIF			     NB
+-------------------- ----------
+DATE_APRES_DEBUT	    102
+MONTANT_NEGATIF 	     77
+SEANCE_INCONNUE 	    301
+
+3 rows selected.
+
+
+C2_OPERATIONS_NON_VALIDES
+-------------------------
+		      480
+
+1 row selected.
+
+===== C3 : operations valides confirmees =====
+
+C3_VALIDES_CONFIRMEES
+---------------------
+	       348539
+
+1 row selected.
+
+===== C4 : jour ou le plus d'operations valides ont ete passees =====
+
+C4_JOUR    C4_NB_OPERATIONS
+---------- ----------------
+2026-02-11	      16042
+
+1 row selected.
+
+-- variante (confirmees seulement) :
+
+JOUR		   NB
+---------- ----------
+2026-02-11	14737
+
+1 row selected.
+
+===== C5 : chiffre d'affaires de chaque site (valides confirmees) =====
+
+SITE	     C5_CHIFFRE_AFFAIRES
+------------ -------------------
+Metz			 3376836
+Nancy			 1593780
+Reims			 2341345
+
+3 rows selected.
+
+===== C6 : personnes ayant des operations valides sur au moins deux sites =====
+
+C6_PERSONNES_MULTI_SITES
+------------------------
+		   12469
+
+1 row selected.
+
+-- variante (operations confirmees seulement) :
+
+C6_VARIANTE_CONFIRMEES
+----------------------
+		 11958
+
+1 row selected.
+
+===== C7 : ressources en sur-reservation (places confirmees > capacite) =====
+
+C7_SEANCES_SURRESERVEES
+-----------------------
+		     20
+
+1 row selected.
+
+===== C8 : operations groupees dont les operations valides engagent au moins deux sites =====
+
+C8_GROUPES_MULTI_SITES
+----------------------
+		  1522
+
+1 row selected.
+
+===== C9 : places confirmees par categorie de ressource =====
+
+CATEGORIE	 C9_PLACES_CONFIRMEES
+---------------- --------------------
+VF			       170508
+VO			       170063
+avant-première                 169497
+ciné-club                      173336
+jeune public		       175205
+
+5 rows selected.
