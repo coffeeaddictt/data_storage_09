@@ -1,0 +1,12 @@
+L1 : schema cree.
+
+TABLE_NAME		  CONTRAINTES_NOMMEES
+------------------------- -------------------
+BILLETS 				   12
+CINEMAS 				    7
+FILMS					    6
+PROGRAMMATION				    9
+REJETS_BILLETS				    3
+SEANCES 				   13
+SPECTATEURS				    9
+SPECTATEURS_DOUBLONS			    3
