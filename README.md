@@ -25,6 +25,5 @@ Variables : `SYSTEM_PWD` (mot de passe SYS), `ORACLE_CONTAINER` (nom du conteneu
 | Contrôle | `scripts/verifier_controles.py` | recalcul indépendant de C1 à C9 |
 | L7 | `mongo/L7_mongodb.js`, `redis/L7_redis.sh` | MongoDB et Redis |
 | L8 | `docs/L8_ADR.md` | deux ADR |
-| Captures | `scripts/generer_captures.py` | annexes du rapport (`docs/captures/`) |
 
 
