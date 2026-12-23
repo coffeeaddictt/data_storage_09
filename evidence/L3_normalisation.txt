@@ -1,0 +1,21 @@
+===== Taille du fichier a plat =====
+
+LIGNES_A_PLAT	COLONNES
+------------- ----------
+       378228	      25
+===== Verification des dependances fonctionnelles (0 violation = la DF tient) =====
+
+DEPENDANCE											VIOLATIONS
+----------------------------------------------------------------------------------------------- ----------
+DF1 id_billet -> toutes les colonnes (cle)								 0
+DF2 id_spectateur -> nom, prenom, email, telephone, ville, id_cinema, date_inscription			 0
+DF3 id_seance -> libelle, categorie, debut, duree, capacite, prix_unitaire, cinema_id			 0
+DF4 cinema_id -> nom, ville, role du cinema								 0
+DF5 spec_email -> id_spectateur (e-mail = cle candidate)						 0
+DF6 (nb_places, sea_prix_unitaire) -> montant (attribut derive) 					 0
+Contre-exemple : id_spectateur -> id_seance (ne doit PAS tenir) 				     20732
+===== Verification de la dependance montant = nb_places x prix_unitaire =====
+
+BILLETS_MONTANT_DIFFERENT_DU_CALCUL
+-----------------------------------
+				  0
