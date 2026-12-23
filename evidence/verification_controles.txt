@@ -1,0 +1,11 @@
+Valeur | Python (depuis les CSV) | Oracle (depuis la base) | Resultat
+----------------------------------------------------------------------------------------------------
+C1 | 20732 | 20732 | IDENTIQUE
+C2 | 480 {'DATE_APRES_DEBUT': 102, 'MONTANT_NEGATIF': 77, 'SEANCE_INCONNUE': 301} | 480 {'DATE_APRES_DEBUT': 102, 'MONTANT_NEGATIF': 77, 'SEANCE_INCONNUE': 301} | IDENTIQUE
+C3 | 348539 | 348539 | IDENTIQUE
+C4 | 2026-02-11 16042 | 2026-02-11 16042 | IDENTIQUE
+C5 | {'Metz': 3376836, 'Nancy': 1593780, 'Reims': 2341345} | {'Metz': 3376836, 'Nancy': 1593780, 'Reims': 2341345} | IDENTIQUE
+C6 | 12469 | 12469 | IDENTIQUE
+C7 | 20 | 20 | IDENTIQUE
+C8 | 1522 | 1522 | IDENTIQUE
+C9 | {'VF': 170508, 'VO': 170063, 'avant-première': 169497, 'ciné-club': 173336, 'jeune public': 175205} | {'VF': 170508, 'VO': 170063, 'avant-première': 169497, 'ciné-club': 173336, 'jeune public': 175205} | IDENTIQUE
