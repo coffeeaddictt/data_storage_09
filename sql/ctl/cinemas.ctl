@@ -1,0 +1,9 @@
+OPTIONS (SKIP=1, ROWS=20000)
+LOAD DATA
+CHARACTERSET UTF8
+INFILE '/tmp/projet9/data/cinemas.csv'
+BADFILE '/tmp/projet9/evidence/cinemas.bad'
+APPEND INTO TABLE STG_CINEMAS
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+TRAILING NULLCOLS
+(id_cinema, nom, ville, role)
