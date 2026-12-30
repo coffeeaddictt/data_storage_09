@@ -23,6 +23,7 @@ run_sql $C sql/L2a_staging.sql
 for c in cinemas spectateurs seances billets; do run_sqlldr $c.ctl; done
 run_sql $C sql/L2b_load.sql                  L2b_load.txt
 run_sql $C sql/L2c_controles.sql             L2c_controles.txt
+run_sql $C sql/C_controles_bruts.sql         C_controles_bruts.txt
 run_sql $C sql/L2d_requetes.sql              L2d_requetes.txt
 # L3 · normalisation
 run_sql $C sql/L3_normalisation.sql          L3_normalisation.txt

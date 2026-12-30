@@ -22,7 +22,7 @@ Variables : `SYSTEM_PWD` (mot de passe SYS), `ORACLE_CONTAINER` (nom du conteneu
 | L5 | `sql/L5_performance.sql`, `L5b_securite.sql`, `L5c_preuves.sql` | plans et blocs lus, rôles, VPD, masquage |
 | L6 | `sql/L6_distribution.sql`, `scripts/demo_panne.sh`, `sql/L6c_rgpd_effacement.sql`, `mongo/L6_sharding.js` | fragments, liens, panne, effacement, sharding |
 | Bonus | `sql/L_bonus_objet.sql` | objet-relationnel |
-| Contrôle | `scripts/verifier_controles.py` | recalcul indépendant de C1 à C9 |
+| Contrôle | `sql/C_controles_bruts.sql`, `scripts/verifier_controles.py` | recalcul indépendant de C1 à C9 (lignes brutes STG_*, Python) ; `docs/controles.md` |
 | L7 | `mongo/L7_mongodb.js`, `redis/L7_redis.sh` | MongoDB et Redis |
 | L8 | `docs/L8_ADR.md` | deux ADR |
 
