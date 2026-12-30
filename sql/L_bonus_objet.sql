@@ -176,10 +176,5 @@ BEGIN
     END IF;
   END LOOP;
   DBMS_OUTPUT.PUT_LINE('film le plus long : ' || v_meilleur.affichage());
-  IF v_meilleur IS OF (T_FILM_ENRICHI) THEN
-    DBMS_OUTPUT.PUT_LINE('recommande : ' || TREAT(v_meilleur AS T_FILM_ENRICHI).est_recommande(60));
-  ELSE
-    DBMS_OUTPUT.PUT_LINE('pas encore programme : aucune statistique de vente');
-  END IF;
 END;
 /

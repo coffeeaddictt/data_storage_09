@@ -34,7 +34,7 @@ dbc.createCollection('programme', {
       site_id: { enum: [2, 3, 4] },
       debut: { bsonType: 'date' },
       capacite: { bsonType: 'number', minimum: 1 },
-      prix_unitaire: { bsonType: 'number', exclusiveMinimum: 0 },
+      prix_unitaire: { bsonType: 'number', minimum: 0, exclusiveMinimum: true },
       places_confirmees: { bsonType: 'number', minimum: 0 },
       film: { bsonType: 'object', required: ['titre', 'realisateur'] }
     } } },
